@@ -1,0 +1,66 @@
+services:
+  devbox:
+    build:
+      context: .
+      args:
+        HOST_UID: ${HOST_UID:-1000}
+        HOST_GID: ${HOST_GID:-1000}
+        NVIM_CONFIG_REPO: ${NVIM_CONFIG_REPO:-https://github.com/drlipton/dotfiles}
+    image: devbox:latest
+    container_name: devbox
+    hostname: devbox
+    init: true
+    restart: unless-stopped
+    ports:
+      # 127.0.0.1 = only reachable via SSH tunnel / local reverse proxy.
+      # Set BIND_ADDR=0.0.0.0 (or the server's LAN/VPN IP) in .env to reach it directly.
+      - "${BIND_ADDR:-127.0.0.1}:${PORT:-48080}:8080"
+    environment:
+      PASSWORD: ${PASSWORD:?Set PASSWORD in .env}
+      TZ: ${TZ:-Europe/Zurich}
+      GIT_USER_NAME: ${GIT_USER_NAME:-}
+      GIT_USER_EMAIL: ${GIT_USER_EMAIL:-}
+      # Extra ssh config appended to ~/.ssh/config, \n-separated. Example in .env.example
+      SSH_EXTRA_CONFIG: ${SSH_EXTRA_CONFIG:-}
+      # Uncomment to forward your agent instead of copying keys (see volumes)
+      # SSH_AUTH_SOCK: /run/ssh-agent.sock
+    volumes:
+      - ${WORKSPACE:-./workspace}:/workspace
+      # Extra host directory, e.g. EXTRA_MOUNT=/mnt/c/Users/aleu1c0g0702/Code in .env
+      - ${EXTRA_MOUNT:-./extra}:/workspace/extra
+      # SSH: keys/config/known_hosts are copied from here (read-only) at start.
+      # Point SSH_DIR at a dedicated key dir for the container rather than your whole ~/.ssh.
+      - ${SSH_DIR:-./ssh}:/home/dev/.ssh-host:ro
+      # SSH agent forwarding alternative (host agent socket, no private keys in container):
+      # - ${SSH_AUTH_SOCK}:/run/ssh-agent.sock
+      - code-server-data:/home/dev/.local/share/code-server
+      - nvim-data:/home/dev/.local/share/nvim
+      - cargo-registry:/home/dev/.cargo/registry
+      - zsh-history:/home/dev/.zsh-history
+      # Host docker daemon. NOTE: access to this socket is effectively root on the host.
+      # Remove this line (and use sudo only) if you want the container fully isolated.
+      - ${DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
+    # --- Isolation / hardening ---
+    # Docker's default capability set is kept (sudo/apt need SETUID, SETGID, CHOWN, ...) and
+    # no-new-privileges is NOT set, because it would block sudo. For a locked-down box,
+    # add `cap_drop: [ALL]` and `security_opt: ["no-new-privileges:true"]` (sudo stops working).
+    group_add:
+      - "${DOCKER_GID:-999}"   # host's docker group id: `stat -c %g /var/run/docker.sock`
+    pids_limit: 2048
+    mem_limit: ${MEM_LIMIT:-8g}
+    cpus: ${CPUS:-4}
+    # Default bridge network: container can reach other LAN hosts over SSH via NAT.
+    # If a device is only reachable on the host's network, uncomment (disables port mapping,
+    # code-server then listens on the host's 8080 directly):
+    # network_mode: host
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  code-server-data:
+  nvim-data:
+  cargo-registry:
+  zsh-history:

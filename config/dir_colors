@@ -1,0 +1,104 @@
+# Catppuccin Mocha – dircolors
+# Palette (256-color approximations):
+#   Blue     #89b4fa → 111   Mauve    #cba6f7 → 183
+#   Lavender #b4befe → 147   Teal     #94e2d5 → 116
+#   Green    #a6e3a1 → 114   Peach    #fab387 → 215
+#   Red      #f38ba8 → 210   Yellow   #f9e2af → 228
+#   Sky      #89dceb → 117   Maroon   #eba0ac → 174
+
+RESET 0
+NORMAL 00
+FILE 00
+DIR 01;38;5;111          # bold blue  — regular dirs
+LINK 01;38;5;116         # teal       — symlinks
+MULTIHARDLINK 00
+FIFO 38;5;228;48;5;236   # yellow fg, dark bg
+SOCK 01;38;5;183         # mauve      — sockets
+DOOR 01;38;5;183
+BLK 38;5;228;48;5;236;01
+CHR 38;5;228;48;5;236;01
+ORPHAN 38;5;210;48;5;236 # red on dark — broken links
+MISSING 00
+SETUID 38;5;210;48;5;236
+SETGID 38;5;228;48;5;236
+CAPABILITY 00
+# ow / tw: WSL mounts every Windows dir as other-writable → no green bg!
+OTHER_WRITABLE 01;38;5;111    # same as DIR — bold blue, no background
+STICKY_OTHER_WRITABLE 01;38;5;147  # lavender, no background
+STICKY 38;5;147;48;5;236
+EXEC 01;38;5;114         # green      — executables
+
+# Archives / compressed
+.tar 38;5;210
+.tgz 38;5;210
+.arc 38;5;210
+.arj 38;5;210
+.zip 38;5;210
+.gz  38;5;210
+.bz2 38;5;210
+.xz  38;5;210
+.zst 38;5;210
+.7z  38;5;210
+.rar 38;5;210
+.deb 38;5;210
+.rpm 38;5;210
+
+# Images
+.jpg  38;5;183
+.jpeg 38;5;183
+.png  38;5;183
+.gif  38;5;183
+.bmp  38;5;183
+.svg  38;5;183
+.webp 38;5;183
+.tif  38;5;183
+.tiff 38;5;183
+
+# Video
+.mp4  38;5;147
+.mkv  38;5;147
+.avi  38;5;147
+.mov  38;5;147
+.webm 38;5;147
+
+# Audio
+.mp3  38;5;116
+.flac 38;5;116
+.wav  38;5;116
+.ogg  38;5;116
+.m4a  38;5;116
+.opus 38;5;116
+
+# Documents / text
+.pdf  38;5;215
+.md   38;5;228
+.txt  38;5;228
+
+# Source code
+.lua  38;5;111
+.py   38;5;111
+.js   38;5;228
+.ts   38;5;111
+.go   38;5;116
+.rs   38;5;215
+.c    38;5;111
+.cpp  38;5;111
+.h    38;5;147
+.sh   38;5;114
+.zsh  38;5;114
+.bash 38;5;114
+
+# Config / data
+.json  38;5;228
+.yaml  38;5;228
+.yml   38;5;228
+.toml  38;5;215
+.ini   38;5;228
+.conf  38;5;228
+.env   38;5;174
+
+# Backups / temps — muted
+*~       00;38;5;241
+*.bak    00;38;5;241
+*.swp    00;38;5;241
+*.tmp    00;38;5;241

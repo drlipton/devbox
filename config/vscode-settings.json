@@ -1,0 +1,27 @@
+{
+  "workbench.colorTheme": "Catppuccin Mocha",
+  "workbench.iconTheme": "catppuccin-mocha",
+  "workbench.startupEditor": "none",
+  "window.autoDetectColorScheme": false,
+  "editor.fontFamily": "'MesloLGS NF', 'FiraCode Nerd Font', monospace",
+  "terminal.integrated.fontFamily": "'MesloLGS NF', 'FiraCode Nerd Font', monospace",
+  "terminal.integrated.gpuAcceleration": "off",
+  "terminal.integrated.smoothScrolling": false,
+  "terminal.integrated.customGlyphs": true,
+  "terminal.integrated.minimumContrastRatio": 1,
+  "terminal.integrated.lineHeight": 1,
+  "terminal.integrated.rightClickBehavior": "copyPaste",
+  "terminal.integrated.defaultProfile.linux": "tmux + nvim",
+  "terminal.integrated.profiles.linux": {
+    "tmux + nvim": { "path": "/usr/bin/zsh", "args": ["-i", "-c", "tm dev"], "env": { "DEVBOX_NO_AUTOTMUX": "1" } },
+    "zsh (auto tmux)": { "path": "/usr/bin/zsh", "args": ["-i"] },
+    "zsh (no tmux)": { "path": "/usr/bin/zsh", "args": ["-i"], "env": { "DEVBOX_NO_AUTOTMUX": "1" } }
+  },
+  "telemetry.telemetryLevel": "off",
+  "update.mode": "none",
+  "files.watcherExclude": {
+    "**/target/**": true,
+    "**/node_modules/**": true,
+    "**/.git/objects/**": true
+  }
+}
