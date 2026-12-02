@@ -19,10 +19,11 @@ if [ -S /var/run/docker.sock ] && [ -z "${DEVBOX_GROUPS_DONE:-}" ]; then
     fi
 fi
 
-# --- Named volumes keep the owner of whoever created them; fix after a HOST_UID/GID change ---
-for d in .local/share/code-server .local/share/nvim .cargo/registry .zsh-history; do
+# --- Re-own home dirs/volumes that Docker created as root or that predate a HOST_UID/GID change ---
+mkdir -p "$HOME/.copilot" "$HOME/.cache" "$HOME/.local/state" "$HOME/.config" 2>/dev/null || true
+for d in .local .cache .config .copilot .npm-global .cargo .zsh-history; do
     p="$HOME/$d"
-    if [ -d "$p" ] && [ "$(stat -c %u "$p")" != "$(id -u)" ]; then
+    if [ -d "$p" ] && find "$p" -maxdepth 3 ! -user "$(id -u)" -print -quit | grep -q .; then
         sudo -n chown -R "$(id -u):$(id -g)" "$p" || true
     fi
 done

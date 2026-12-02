@@ -21,7 +21,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         git openssh-client rsync unzip zip xz-utils tar \
         zsh tmux fzf ripgrep fd-find bat jq htop tree less file sudo \
         build-essential pkg-config cmake clang clangd gdb \
-        python3 python3-pip python3-venv pipx \
+        python3 python3-pip python3-venv python-is-python3 pipx \
         xclip dnsutils iputils-ping netcat-openbsd \
     && locale-gen en_US.UTF-8 \
     && ln -s /usr/bin/fdfind /usr/local/bin/fd \
@@ -101,8 +101,9 @@ ENV HOME=/home/${USERNAME} \
     SHELL=/usr/bin/zsh
 WORKDIR /home/${USERNAME}
 # Pre-create volume mount points so named volumes are owned by the user
-RUN mkdir -p ~/.local/share/code-server ~/.local/share/nvim ~/.cargo/registry ~/.zsh-history
-ENV PATH=/home/${USERNAME}/.cargo/bin:/home/${USERNAME}/.local/bin:/usr/local/go/bin:/home/${USERNAME}/go/bin:${PATH}
+RUN mkdir -p ~/.local/share/code-server ~/.local/share/nvim ~/.local/state ~/.cache ~/.copilot ~/.config/gh ~/.config/github-copilot ~/.npm-global ~/.cargo/registry ~/.zsh-history \
+    && npm config set prefix ~/.npm-global
+ENV PATH=/home/${USERNAME}/.npm-global/bin:/home/${USERNAME}/.cargo/bin:/home/${USERNAME}/.local/bin:/usr/local/go/bin:/home/${USERNAME}/go/bin:${PATH}
 
 # ---- Rust & Python tooling (per-user) ---------------------------------------
 RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile default -c rust-analyzer \
