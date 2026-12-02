@@ -2,6 +2,7 @@
   "workbench.colorTheme": "Catppuccin Mocha",
   "workbench.iconTheme": "catppuccin-mocha",
   "workbench.startupEditor": "none",
+  "security.workspace.trust.enabled": false,
   "window.autoDetectColorScheme": false,
   "editor.fontFamily": "'MesloLGS NF', 'FiraCode Nerd Font', monospace",
   "terminal.integrated.fontFamily": "'MesloLGS NF', 'FiraCode Nerd Font', monospace",

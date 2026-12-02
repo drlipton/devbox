@@ -10,6 +10,7 @@ lazygit, Docker CLI, sudo, and Catppuccin Mocha + MesloLGS Nerd Font in the web 
 
 ```bash
 cp .env.example .env     # then edit it
+mkdir -p workspace extra ssh   # created as you, not root (Docker would create them as root)
 docker compose up -d --build
 ```
 
@@ -24,7 +25,7 @@ By default the port is bound to `127.0.0.1`. Use an SSH tunnel:
 ssh -L 48080:localhost:48080 user@buildserver
 ```
 
-Then browse to `http://localhost:48080`. Clipboard features need HTTPS or `localhost`.
+Then browse to `http://localhost:48080`. Clipboard features need HTTPS or `localhost`; if you browse via `http://<ip>:port`, set `CS_CERT=true` and use `https://`.
 To expose it directly, set `BIND_ADDR` in `.env` (and put TLS in front of it).
 
 ## Configuration (`.env`)
@@ -34,7 +35,7 @@ To expose it directly, set `BIND_ADDR` in `.env` (and put TLS in front of it).
 | `PASSWORD` | code-server login (required) |
 | `PORT`, `BIND_ADDR` | Published port (default 48080) / bind address |
 | `HOST_UID`, `HOST_GID` | Match your host user so mounted files are writable |
-| `DOCKER_GID` | Host docker group id: `stat -c %g /var/run/docker.sock` |
+| `CS_CERT` | `true` = HTTPS with a self-signed cert (needed for clipboard when not using `localhost`) |
 | `WORKSPACE` | Host folder mounted at `/workspace` (default `./workspace`) |
 | `EXTRA_MOUNT` | Extra host folder mounted at `/workspace/extra` |
 | `SSH_DIR` | Folder with keys/`config`/`known_hosts`, copied read-only into `~/.ssh` at start |
@@ -53,8 +54,14 @@ SSH agent forwarding and `network_mode: host` are available as commented options
   `security_opt: ["no-new-privileges:true"]` (sudo will stop working).
 - **Terminal:** the default VS Code terminal profile opens zsh, then tmux session `dev` with nvim.
   Other profiles: "zsh (auto tmux)" and "zsh (no tmux)".
-- **Clipboard:** nvim and tmux yanks use OSC 52 to reach the browser clipboard.
-  Paste in the terminal with Ctrl+Shift+V.
+- **Clipboard:** VS Code's web terminal cannot deliver OSC 52 (what nvim/tmux normally use) to the real
+  clipboard, so `clipbridge/` contains a small extension plus two tools: `clipc` (stdin -> browser/OS
+  clipboard) and `clipp` (print the clipboard). nvim yank/paste (`y`, `p`, `"+`), tmux copy-mode (`y`)
+  and the shell (`echo hi | pbcopy`, `pbpaste`) all use them, so copy/paste works both ways with
+  Windows. Needs HTTPS or `localhost`, and the browser may ask once for clipboard permission.
+  Reading the browser clipboard needs a secure context, so by default nvim `p` pastes nvim's own
+  yanks; paste text from Windows with Ctrl+Shift+V (works everywhere). Set `CLIPBRIDGE_READ=1` to let
+  `p`/`pbpaste` read the browser clipboard (HTTPS/localhost + permission).
 - **Settings:** image defaults are written to code-server's Machine settings on every start;
   your own User settings (persisted in a volume) take precedence.
 - **Customising:** edit files in `config/` and rebuild. The nvim config repo can be changed with
@@ -67,5 +74,6 @@ SSH agent forwarding and `network_mode: host` are available as commented options
 Dockerfile        image definition
 compose.yaml      service, volumes, limits
 entrypoint.sh     ssh/git setup, settings, starts code-server
+clipbridge/       VS Code extension + clipc/clipp tools for the browser clipboard
 config/           zshrc, zshenv, p10k.zsh, dir_colors, tmux.conf, VS Code settings, nvim warmup
 ```

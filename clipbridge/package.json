@@ -1,0 +1,12 @@
+{
+  "name": "clipbridge",
+  "displayName": "Clipboard Bridge",
+  "description": "Lets terminal tools (nvim, tmux, shell) read and write the browser clipboard via a unix socket.",
+  "version": "0.1.0",
+  "publisher": "devbox",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "extensionKind": ["workspace"],
+  "license": "MIT"
+}

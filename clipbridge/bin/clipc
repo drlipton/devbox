@@ -1,0 +1,13 @@
+#!/usr/bin/env python3
+"""clipc: copy stdin to the browser (VS Code) clipboard via the clipbridge extension."""
+import base64, os, socket, sys
+
+data = sys.stdin.buffer.read()
+s = socket.socket(socket.AF_UNIX)
+s.settimeout(3)
+try:
+    s.connect(os.environ.get("CLIPBRIDGE_SOCK", "/tmp/clipbridge.sock"))
+    s.sendall(b"C" + base64.b64encode(data) + b"\n")
+    s.recv(16)
+except OSError:
+    pass

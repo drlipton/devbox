@@ -32,6 +32,8 @@ export VISUAL=nvim
 [[ -f /usr/share/doc/fzf/examples/completion.zsh ]] && source /usr/share/doc/fzf/examples/completion.zsh
 
 alias vim=nvim
+alias pbcopy=clipc   # copy stdin to the browser/OS clipboard
+alias pbpaste=clipp  # print the browser/OS clipboard
 alias lg=lazygit
 
 # Easy Tmux Session Manager
@@ -57,6 +59,22 @@ tm() {
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
 pokemon-colorscripts --no-title -r | fastfetch --logo-type file-raw --logo-padding 3 --logo -
+
+# The docker daemon runs on the host: run docker from the host-style path of the current
+# directory so relative bind mounts (`-v .:/x`, compose files) resolve on the host.
+docker() {
+  local host=""
+  if [[ -n ${HOST_EXTRA:-} && ( $PWD == /workspace/extra || $PWD == /workspace/extra/* ) ]]; then
+    host="${HOST_EXTRA%/}${PWD#/workspace/extra}"
+  elif [[ -n ${HOST_WORKSPACE:-} && ( $PWD == /workspace || $PWD == /workspace/* ) ]]; then
+    host="${HOST_WORKSPACE%/}${PWD#/workspace}"
+  fi
+  if [[ $host == /* && -d $host ]]; then
+    ( cd "$host" && command docker "$@" )
+  else
+    command docker "$@"
+  fi
+}
 
 # Optional personal additions: drop a file in the mounted /workspace/.devbox.zsh
 [[ -f /workspace/.devbox.zsh ]] && source /workspace/.devbox.zsh

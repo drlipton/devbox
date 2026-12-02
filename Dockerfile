@@ -41,6 +41,14 @@ RUN install -m 0755 -d /etc/apt/keyrings \
     && apt-get update && apt-get install -y --no-install-recommends docker-ce-cli docker-compose-plugin docker-buildx-plugin \
     && rm -rf /var/lib/apt/lists/*
 
+# ---- Clipboard bridge: VS Code web can't deliver OSC 52 to the real clipboard, so an extension
+# (server side) exposes it on a unix socket; clipc/clipp are the clients used by nvim/tmux/shell.
+COPY clipbridge /tmp/clipbridge
+RUN install -m 0755 /tmp/clipbridge/bin/clipc /tmp/clipbridge/bin/clipp /usr/local/bin/ \
+    && cd /tmp/clipbridge \
+    && npx --yes @vscode/vsce package --allow-missing-repository --skip-license --no-dependencies -o /opt/clipbridge.vsix \
+    && rm -rf /tmp/clipbridge ~/.npm
+
 # ---- Go ---------------------------------------------------------------------
 RUN GOVER="$(curl -fsSL 'https://go.dev/VERSION?m=text' | head -n1)" \
     && curl -fsSL "https://go.dev/dl/${GOVER}.linux-${TARGETARCH}.tar.gz" | tar -C /usr/local -xz
@@ -118,6 +126,8 @@ COPY --chown=${USERNAME}:${USERNAME} config/tmux.conf /home/${USERNAME}/.tmux.co
 # ---- Neovim config + plugin pre-install -------------------------------------
 RUN git clone --depth 1 ${NVIM_CONFIG_REPO} /tmp/nvimcfg \
     && mkdir -p ~/.config && cp -r /tmp/nvimcfg/${NVIM_CONFIG_SUBDIR} ~/.config/nvim && rm -rf /tmp/nvimcfg
+# Route yank/paste through the clipboard bridge (overrides the OSC 52 setup)
+COPY --chown=${USERNAME}:${USERNAME} config/nvim-clipboard.lua /home/${USERNAME}/.config/nvim/plugin/zz-clipbridge.lua
 # Pre-install plugins (vim.pack), treesitter parsers and Mason LSPs.
 # Best effort: a failure here (e.g. offline build) just means they install on first launch
 COPY --chown=${USERNAME}:${USERNAME} config/nvim-warmup.lua /tmp/nvim-warmup.lua

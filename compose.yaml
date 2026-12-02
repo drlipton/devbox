@@ -18,6 +18,12 @@ services:
     environment:
       PASSWORD: ${PASSWORD:?Set PASSWORD in .env}
       TZ: ${TZ:-Europe/Zurich}
+      # true = HTTPS with a self-signed cert (browser clipboard needs HTTPS or localhost)
+      CS_CERT: ${CS_CERT:-false}
+      # Host paths of the mounts below; used so `docker run -v` / compose inside the box resolve on the host
+      HOST_WORKSPACE: ${WORKSPACE:-}
+      HOST_EXTRA: ${EXTRA_MOUNT:-}
+      CLIPBRIDGE_READ: ${CLIPBRIDGE_READ:-0}
       GIT_USER_NAME: ${GIT_USER_NAME:-}
       GIT_USER_EMAIL: ${GIT_USER_EMAIL:-}
       # Extra ssh config appended to ~/.ssh/config, \n-separated. Example in .env.example
@@ -44,8 +50,6 @@ services:
     # Docker's default capability set is kept (sudo/apt need SETUID, SETGID, CHOWN, ...) and
     # no-new-privileges is NOT set, because it would block sudo. For a locked-down box,
     # add `cap_drop: [ALL]` and `security_opt: ["no-new-privileges:true"]` (sudo stops working).
-    group_add:
-      - "${DOCKER_GID:-999}"   # host's docker group id: `stat -c %g /var/run/docker.sock`
     pids_limit: 2048
     mem_limit: ${MEM_LIMIT:-8g}
     cpus: ${CPUS:-4}
@@ -54,7 +58,7 @@ services:
     # code-server then listens on the host's 8080 directly):
     # network_mode: host
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8080/healthz"]
+      test: ["CMD-SHELL", "curl -fsSk http://localhost:8080/healthz || curl -fsSk https://localhost:8080/healthz"]
       interval: 30s
       timeout: 5s
       retries: 3
