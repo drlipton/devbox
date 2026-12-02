@@ -77,3 +77,10 @@ entrypoint.sh     ssh/git setup, settings, starts code-server
 clipbridge/       VS Code extension + clipc/clipp tools for the browser clipboard
 config/           zshrc, zshenv, p10k.zsh, dir_colors, tmux.conf, VS Code settings, nvim warmup
 ```
+
+## Troubleshooting: permission denied on /workspace
+`HOST_UID` / `HOST_GID` in `.env` must match the user that owns your mounted folders
+(`id -u`, `id -g` on the Docker host; they are baked in at build time, so run
+`docker compose up -d --build` after changing them). Make sure `.env` sets each only once.
+Named volumes are re-owned automatically at start if the UID changed. Use absolute paths for
+`WORKSPACE` / `EXTRA_MOUNT`, and create the folders first, otherwise Docker creates them as root.
