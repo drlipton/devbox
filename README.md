@@ -9,10 +9,11 @@ lazygit, Docker CLI, sudo, and Catppuccin Mocha + MesloLGS Nerd Font in the web 
 ## Quick start
 
 ```bash
-cp .env.example .env     # then edit it
-mkdir -p workspace extra ssh   # created as you, not root (Docker would create them as root)
-docker compose up -d --build
+./setup.sh      # creates .env (UID/GID, absolute paths, random password), checks things, builds, starts
 ```
+
+Manual alternative: copy `env.example` to `.env`, edit it, `mkdir -p workspace extra ssh`, then
+`docker compose up -d --build`. `./setup.sh --no-start` only prepares `.env`.
 
 The first build takes about 5 minutes (it pre-installs nvim plugins, treesitter parsers and LSPs).
 Open `http://localhost:48080` and log in with `PASSWORD` from `.env`.
@@ -50,6 +51,9 @@ SSH agent forwarding and `network_mode: host` are available as commented options
 
 - **Docker socket:** mounted so `docker` works inside the container. This is effectively root on
   the host. Remove the socket line in `compose.yaml` for a fully isolated container.
+- **seccomp:** `compose.yaml` uses `seccomp-default.json` (moby's current default profile) because
+  old host Docker/runc versions return EPERM for `close_range`, which breaks glib-based tools such as
+  Yocto's `glib-compile-resources`. Remove the `security_opt` entry once the host is updated.
 - **sudo:** passwordless. For a locked-down box, add `cap_drop: [ALL]` and
   `security_opt: ["no-new-privileges:true"]` (sudo will stop working).
 - **Terminal:** the default VS Code terminal profile opens zsh, then tmux session `dev` with nvim.
@@ -77,10 +81,3 @@ entrypoint.sh     ssh/git setup, settings, starts code-server
 clipbridge/       VS Code extension + clipc/clipp tools for the browser clipboard
 config/           zshrc, zshenv, p10k.zsh, dir_colors, tmux.conf, VS Code settings, nvim warmup
 ```
-
-## Troubleshooting: permission denied on /workspace
-`HOST_UID` / `HOST_GID` in `.env` must match the user that owns your mounted folders
-(`id -u`, `id -g` on the Docker host; they are baked in at build time, so run
-`docker compose up -d --build` after changing them). Make sure `.env` sets each only once.
-Named volumes are re-owned automatically at start if the UID changed. Use absolute paths for
-`WORKSPACE` / `EXTRA_MOUNT`, and create the folders first, otherwise Docker creates them as root.

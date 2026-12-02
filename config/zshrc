@@ -76,5 +76,18 @@ docker() {
   fi
 }
 
+# Keep the editors (code-server, nvim) responsive during big builds: they share this
+# container's CPU quota, so run build tools at the lowest CPU/IO priority and leave
+# 2 cores free. Bypass with `command make ...` or DEVBOX_NO_NICE=1.
+if [[ -z "$DEVBOX_NO_NICE" ]]; then
+    export MAKEFLAGS="${MAKEFLAGS:--j$(( $(nproc) > 3 ? $(nproc) - 2 : 1 ))}"
+    export CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-$(( $(nproc) > 3 ? $(nproc) - 2 : 1 ))}"
+    export CMAKE_BUILD_PARALLEL_LEVEL="${CMAKE_BUILD_PARALLEL_LEVEL:-$(( $(nproc) > 3 ? $(nproc) - 2 : 1 ))}"
+    for _b in make cmake ninja cargo go gcc g++ clang clang++ rustc npm pnpm yarn bazel; do
+        eval "$_b() { nice -n 19 ionice -c3 command $_b \"\$@\"; }"
+    done
+    unset _b
+fi
+
 # Optional personal additions: drop a file in the mounted /workspace/.devbox.zsh
 [[ -f /workspace/.devbox.zsh ]] && source /workspace/.devbox.zsh

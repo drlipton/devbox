@@ -32,7 +32,7 @@ services:
       # SSH_AUTH_SOCK: /run/ssh-agent.sock
     volumes:
       - ${WORKSPACE:-./workspace}:/workspace
-      # Extra host directory, e.g. EXTRA_MOUNT=/mnt/c/Users/you/Code in .env
+      # Extra host directory, e.g. EXTRA_MOUNT=/mnt/c/Users/aleu1c0g0702/Code in .env
       - ${EXTRA_MOUNT:-./extra}:/workspace/extra
       # SSH: keys/config/known_hosts are copied from here (read-only) at start.
       # Point SSH_DIR at a dedicated key dir for the container rather than your whole ~/.ssh.
@@ -43,6 +43,9 @@ services:
       - nvim-data:/home/dev/.local/share/nvim
       - cargo-registry:/home/dev/.cargo/registry
       - zsh-history:/home/dev/.zsh-history
+      - copilot-data:/home/dev/.copilot
+      - gh-config:/home/dev/.config/gh
+      - github-copilot-config:/home/dev/.config/github-copilot
       # Host docker daemon. NOTE: access to this socket is effectively root on the host.
       # Remove this line (and use sudo only) if you want the container fully isolated.
       - ${DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
@@ -50,6 +53,11 @@ services:
     # Docker's default capability set is kept (sudo/apt need SETUID, SETGID, CHOWN, ...) and
     # no-new-privileges is NOT set, because it would block sudo. For a locked-down box,
     # add `cap_drop: [ALL]` and `security_opt: ["no-new-privileges:true"]` (sudo stops working).
+    # Current moby default seccomp profile. Older host Docker/runc builds block close_range with EPERM,
+    # which breaks glib (GSubprocess) and therefore Yocto builds (e.g. gdk-pixbuf-native).
+    # Remove once the host's docker/runc is updated.
+    security_opt:
+      - seccomp=./seccomp-default.json
     pids_limit: 2048
     mem_limit: ${MEM_LIMIT:-8g}
     cpus: ${CPUS:-4}
@@ -68,3 +76,6 @@ volumes:
   nvim-data:
   cargo-registry:
   zsh-history:
+  copilot-data:
+  gh-config:
+  github-copilot-config:
